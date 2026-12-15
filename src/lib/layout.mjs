@@ -178,11 +178,12 @@ export const modal = () => `
   </div>
 </div>`;
 
+const isUsaContext = () => /^\/ua\/(poslugi\/avto-z-usa-ua\/|avtomobili\/|avto-v-)/.test(current());
 export const actionbar = () => `
 <div class="actionbar" role="region" aria-label="Швидкі дії">
-  <a class="btn btn--ghost" href="${tel('main')}" aria-label="Подзвонити">${icon('phone')}</a>
+  <a class="btn btn--ghost" href="${tel(isUsaContext() ? 'usa1' : 'main')}" aria-label="Подзвонити">${icon('phone')}</a>
   <a class="btn btn--ghost" href="${site.socials[0].url}" target="_blank" rel="noopener" aria-label="Написати в Telegram">${icon('telegram')}</a>
-  <a class="btn" href="#zapys" data-book>Записатися ${icon('arrow')}</a>
+  ${isUsaContext() ? `<a class="btn" href="#zapys">Підібрати авто ${icon('arrow')}</a>` : `<a class="btn" href="#zapys" data-book>Записатися ${icon('arrow')}</a>`}
 </div>`;
 
 export const footer = () => `

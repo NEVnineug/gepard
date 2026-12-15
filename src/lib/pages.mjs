@@ -200,7 +200,7 @@ export const servicesHub = () => {
 <section class="page-hero">
   <div class="container page-hero__in">
     ${crumbs(trail)}
-    <div class="page-hero__grid" style="grid-template-columns:minmax(0,1fr) auto;align-items:end">
+    <div class="page-hero__grid page-hero__grid--end">
       <div>
         <span class="eyebrow">${total} ${plural(total, 'послуга', 'послуги', 'послуг')} · ${serviceCategories.length} напрямів</span>
         <h1 style="margin-top:14px">Послуги СТО «Гепард»</h1>
@@ -245,7 +245,7 @@ export const pricesPage = () => {
 <section class="page-hero page-hero--dark">
   <div class="container page-hero__in">
     ${crumbs(trail)}
-    <div class="page-hero__grid" style="grid-template-columns:minmax(0,1fr) auto;align-items:end">
+    <div class="page-hero__grid page-hero__grid--end">
       <div>
         <span class="eyebrow">Прайс-лист</span>
         <h1 style="margin-top:14px">Ціни на послуги СТО у Києві</h1>

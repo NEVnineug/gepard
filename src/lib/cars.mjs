@@ -26,7 +26,7 @@ export const usaPage = () => {
   <div class="page-hero__bg">${pic(U + '2025/06/avto-iz-usa-foto-1.jpg', { alt: '', eager: true })}</div>
   <div class="container page-hero__in">
     ${crumbs(trail)}
-    <div class="page-hero__grid" style="grid-template-columns:minmax(0,1fr) 420px">
+    <div class="page-hero__grid page-hero__grid--form">
       <div>
         <div class="chips" style="gap:6px"><span class="tag">Авто, яким довіряють</span><span class="tag tag--dark">Ціна нижча за ринкову</span></div>
         <h1 style="margin-top:20px">Авто з США та Канади під ключ</h1>
@@ -118,7 +118,7 @@ export const carsListPage = (path) => {
   const all = carList();
   const body = `
 <section class="page-hero page-hero--dark"><div class="container page-hero__in">${crumbs(trail)}
-  <div class="page-hero__grid" style="grid-template-columns:minmax(0,1fr) auto;align-items:end">
+  <div class="page-hero__grid page-hero__grid--end">
     <div><span class="eyebrow">GEPARD AutoHub</span><h1 style="margin-top:14px">${title}</h1><p class="lead">${transit ? 'Автомобілі, що вже прямують до України: фото, опис, актуальна ціна та деталі доставки кожного авто.' : 'Автомобілі в наявності: фотографії, детальний опис та актуальна ціна кожного авто. Готові до будь-яких перевірок.'}</p></div>
     <div style="display:grid;gap:10px"><a class="btn btn--lg" href="#zapys" data-book="Авто з США та Канади" data-book-title="Підібрати авто з США">Підібрати авто ${icon('arrow')}</a><a class="btn btn--outline-light" href="${tel('usa1')}">${icon('phone')} ${P.usa1.display}</a></div>
   </div>
