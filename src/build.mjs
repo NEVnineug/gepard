@@ -64,8 +64,10 @@ const notFound = page({ title: 'Сторінку не знайдено | СТО 
   <h1 class="h2" style="margin-top:18px">Сторінку не знайдено</h1>
   <p class="lead" style="margin:16px auto 0">Можливо, сторінку перенесено. Перейдіть до послуг або запишіться на СТО — ми допоможемо.</p>
   <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px"><a class="btn btn--lg" href="${url('/ua/')}">На головну</a><a class="btn btn--lg btn--ghost" href="${url('/ua/poslugi/')}">Усі послуги</a></div>
-</div></section>`).replace(/(href|src)="(\.\.\/)+/g, '$1="/');
-fs.writeFileSync(path.join(OUT, '404.html'), notFound.replace(/(href|src)="\.\.\//g, '$1="/'));
+</div></section>`);
+// 404 is served at any depth: resolve links against the site root (works on a domain root and on a GitHub Pages project subpath)
+const baseScript = `<script>(function(){var h=location.hostname,s=location.pathname.split('/')[1];document.write('<base href="'+(/github\\.io$/.test(h)&&s?'/'+s+'/':'/')+'">');})();</script>`;
+fs.writeFileSync(path.join(OUT, '404.html'), notFound.replace(/(href|src|srcset)="(\.\.\/)+/g, '$1="').replace(/, (\.\.\/)+/g, ', ').replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + baseScript));
 
 // root → /ua/
 fs.writeFileSync(path.join(OUT, 'index.html'), `<!doctype html><html lang="uk"><head><meta charset="utf-8"><title>СТО «Гепард» — GEPARD AutoHub</title><link rel="canonical" href="${site.domain}/ua/"><meta http-equiv="refresh" content="0; url=ua/"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><a href="ua/">СТО «Гепард» — перейти на сайт</a></body></html>`);

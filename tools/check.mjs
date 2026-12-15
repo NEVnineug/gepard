@@ -15,7 +15,7 @@ const titles = new Map();
 const exists = (f) => fs.existsSync(f) && (fs.statSync(f).isFile() || fs.existsSync(path.join(f, 'index.html')));
 
 for (const f of files) {
-  const html = fs.readFileSync(f, 'utf8');
+  const html = fs.readFileSync(f, 'utf8').replace(/<script>[\s\S]*?<\/script>/g, '');
   const rel = path.relative(root, f);
   const dir = path.dirname(f);
   const refs = [...html.matchAll(/(?:href|src)="([^"]+)"/g), ...html.matchAll(/srcset="([^"]+)"/g)].flatMap(m => m[0].startsWith('srcset') ? m[1].split(',').map(s => s.trim().split(' ')[0]) : [m[1]]);
