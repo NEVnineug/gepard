@@ -805,3 +805,12 @@ svg.i.flip { transform: scaleX(-1); }
 .prose .inline-cta a.btn { text-decoration: none; color: #fff; }
 .prose .inline-cta a.btn--outline-light { color: #fff; }
 .prose .inline-cta span { margin-top: 4px; }
+
+/* collapsed long tables */
+.t-collapse { position: relative; margin-block: 1.4em; }
+.t-collapse table { margin: 0; }
+.js .t-collapse:not(.is-open) table { max-height: 520px; overflow: hidden; }
+.js .t-collapse:not(.is-open)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 44px; height: 120px; background: linear-gradient(rgba(255, 255, 255, 0), #fff 85%); pointer-events: none; }
+.section--paper .t-collapse:not(.is-open)::after { background: linear-gradient(rgba(244, 246, 241, 0), var(--paper-2) 85%); }
+.t-collapse__btn { margin-top: 12px; }
+html:not(.js) .t-collapse__btn { display: none; }

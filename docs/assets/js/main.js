@@ -68,8 +68,8 @@
 
   /* ---------- Phone mask ---------- */
   var fmt = function (v) {
-    var digits = v.replace(/\D/g, '');
-    if (/^\s*\+38/.test(v) || (digits.indexOf('380') === 0 && digits.length > 10)) digits = digits.slice(2);
+    var digits = v.replace('+38', '').replace(/\D/g, '');
+    if (digits.indexOf('380') === 0 && digits.length > 10) digits = digits.slice(2);
     if (digits[0] !== '0' && digits.length) digits = '0' + digits;
     digits = digits.slice(0, 10);
     var out = '+38 ';
@@ -80,7 +80,7 @@
     return { text: out.trim(), digits: digits };
   };
   $$('input[type="tel"]').forEach(function (i) {
-    i.addEventListener('focus', function () { if (!i.value) i.value = '+38 ('; });
+    i.addEventListener('focus', function () { if (!i.value) { i.value = '+38 ('; setTimeout(function () { try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} }, 0); } });
     i.addEventListener('blur', function () { if (fmt(i.value).digits.length < 2) i.value = ''; });
     i.addEventListener('input', function () { var pos = i.value.length; i.value = fmt(i.value).text; });
   });
@@ -213,6 +213,12 @@
   /* ---------- SEO "read more" ---------- */
   $$('[data-more]').forEach(function (b) {
     b.addEventListener('click', function () { var box = b.closest('.seo-more'); var o = box.classList.toggle('is-open'); b.setAttribute('aria-expanded', o); $('.txt', b).textContent = o ? 'Згорнути' : 'Читати повністю'; });
+  });
+
+  /* ---------- Collapsed long tables ---------- */
+  $$('[data-collapse]').forEach(function (box) {
+    var b = $('.t-collapse__btn', box), t = $('.txt', b), label = t.textContent;
+    b.addEventListener('click', function () { var o = box.classList.toggle('is-open'); b.setAttribute('aria-expanded', o); t.textContent = o ? 'Згорнути' : label; if (!o) box.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   });
 
   /* ---------- Lite YouTube / map ---------- */

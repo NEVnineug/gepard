@@ -55,18 +55,18 @@ const extractLead = (html) => {
   return { lead: truncate(text, 230), html };
 };
 
-const priceCard = (tables, service, { title = 'Вартість робіт', note = 'Точну вартість майстер назве після огляду авто' } = {}) => {
+const priceCard = (tables, service, { title = 'Вартість робіт', note = 'Точну вартість майстер назве після огляду авто', unit = 'ціна від, грн', phone = 'main' } = {}) => {
   const rows = [];
   tables.forEach(t => t.forEach(r => {
     if (r.length === 1) rows.push(`<div class="price-card__row sub">${esc(r[0])}</div>`);
     else rows.push(`<div class="price-card__row"><span>${esc(r[0])}</span><b>${esc(fmtPrice(r[1]))}${/^\D*\d/.test(r[1]) && !/грн|\$|€|EUR/i.test(r[1]) ? ' грн' : ''}</b></div>`);
   }));
   return `<aside class="price-card reveal" aria-label="${esc(title)}">
-  <div class="price-card__head"><b>${esc(title)}</b><span>ціна від, грн</span></div>
+  <div class="price-card__head"><b>${esc(title)}</b><span>${esc(unit)}</span></div>
   <div class="price-card__rows">${rows.join('')}</div>
   <div class="price-card__foot">
     <a class="btn btn--block" href="#zapys" data-book="${esc(service)}">Записатися ${icon('arrow')}</a>
-    <a class="btn btn--ghost btn--block" href="${tel('main')}">${icon('phone')} ${P.main.display}</a>
+    <a class="btn btn--ghost btn--block" href="${tel(phone)}">${icon('phone')} ${P[phone].display}</a>
     <small>${esc(note)}</small>
   </div>
 </aside>`;
@@ -76,15 +76,34 @@ const inlineCta = (service) => `<div class="inline-cta"><div><b>Потрібна
 
 const heroPoints = () => `<div class="page-hero__points"><span>${icon('shield')}Гарантія на роботи та запчастини</span><span>${icon('parts')}Оригінали й аналоги на складі</span><span>${icon('calendar')}Запис на зручний час</span></div>`;
 
+const gboPrices = () => `<section class="section section--tight section--paper" id="ceny-gbo">
+  <div class="container">
+    <div class="section-head reveal"><div><span class="eyebrow">Ціни на ГБО</span><h2 class="h2">Вартість встановлення та обслуговування ГБО</h2><p class="lead">Ціна залежить від кількості циліндрів, виробника обладнання та технічних особливостей автомобіля.</p></div><a class="btn btn--ghost btn--sm" href="${url('/ua/cini-ua/')}#gbo">Повний прайс ${icon('arrow')}</a></div>
+    <div class="split reveal" style="align-items:start">
+      <div class="table-wrap"><table class="ptable"><caption class="h4" style="padding-bottom:12px">Встановлення ГБО 4 покоління</caption><thead><tr><th scope="col">Тип двигуна</th><th scope="col">Термін</th><th scope="col">Гарантія</th><th scope="col">Вартість</th></tr></thead><tbody>
+        ${gboInstall.map(r => `<tr><td><b>${esc(r.cyl)}</b></td><td>${esc(r.term)}</td><td>${esc(r.warranty)}</td><td class="v">${esc(r.eur)} €</td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="table-wrap"><table class="ptable"><caption class="h4" style="padding-bottom:12px">Регламентне ТО ГБО</caption><thead><tr><th scope="col">Послуга</th><th scope="col">Вартість від, грн</th></tr></thead><tbody>
+        ${gboTo.map(r => `<tr><td>${esc(r.name)}</td><td class="v">${esc(r.value)}</td></tr>`).join('')}
+      </tbody></table><p class="muted" style="margin-top:10px;font-size:13.5px">¹ — залежно від потужності автомобіля і, відповідно, використання фільтра тонкого очищення (1-2 / 2-2).</p></div>
+    </div>
+  </div>
+</section>`;
+
 // ---------- generic content / service page ----------
 export const contentPage = (p) => {
   const path = p.path;
   const cat = categoryOf(path);
   const service = nameOf(path);
-  let html = processHtml(p.blocks.join('\n'));
+  let raw = p.blocks.join('\n').replace(/<h2>(<img[^>]*>)/g, '$1<h2>');
+  const isGbo = p.path === '/ua/poslugi/gbo-ua/';
+  const phoneKey = isGbo || (categoryOf(p.path) || {}).id === 'gbo' ? 'gbo' : 'main';
+  if (isGbo && raw.indexOf('<img') > -1) raw = raw.slice(raw.indexOf('<img'));
+  let html = processHtml(raw);
   if (p.path.startsWith('/ua/sto-')) html = html.replace(/<(h3|h4|p)>\s*(?:<strong>)?Дивіться також:?\s*(?:<\/strong>)?<\/\1>\s*<ul>[\s\S]*?<\/ul>/, '');
   const usaSub = p.path.startsWith('/ua/poslugi/avto-z-usa-ua/') && p.path !== '/ua/poslugi/avto-z-usa-ua/';
   let { lead, html: html2 } = usaSub ? { lead: '', html } : extractLead(html);
+  if (isGbo) lead = 'Ви отримаєте доцільне рішення щодо встановлення ГБО саме для вашого автомобіля. Гарантія до 3-х років або 200 тис. км. Передзвонимо максимум через 30 хвилин (з 10:00 до 19:00).';
   if (usaSub) {
     const bn = (usaBrands.find(b => p.path.includes('/' + b[0] + '-ua/')) || [0, 'авто'])[1];
     lead = `Підбір, доставка та розмитнення ${bn} з аукціонів США та Канади під ключ. Ремонт і адаптація — на власному СТО «Гепард» у Києві.`;
@@ -105,6 +124,19 @@ export const contentPage = (p) => {
   const usaBrand = isUsa ? (path.match(/avto-z-usa-ua\/([^/]+)-ua\//) || [])[1] : null;
   const usaCars = isUsa ? carList().filter(c => usaBrand && c.title.toLowerCase().includes(usaBrand.replace('mercedes', 'mercedes'))).slice(0, 3) : [];
 
+  // children share a long common prefix ("Ремонт електромобілів, гібридів Audi") — show the distinctive part
+  const kidPrefixes = (() => {
+    if (kids.length < 3) return [];
+    const words = kids.map(k => nameOf(k).replace(/,/g, '').split(' '));
+    const shareOf = (pre) => words.filter(w => w.slice(0, pre.length).join(' ') === pre.join(' ')).length / words.length;
+    const out = [];
+    for (const w of words) for (let n = w.length - 1; n >= 2; n--) {
+      const pre = w.slice(0, n); const sh = shareOf(pre);
+      if (sh === 1 || sh >= 0.6) { const str = pre.join(' ') + ' '; if (!out.includes(str)) out.push(str); break; }
+    }
+    return out.filter(x => x.length > 8).sort((x, y) => y.length - x.length);
+  })();
+  const kidName = (k) => { const n = nameOf(k).replace(/,/g, ''); const pre = kidPrefixes.find(x => n.startsWith(x)); const r = pre ? n.slice(pre.length) : n; return r.charAt(0).toUpperCase() + r.slice(1); };
   const related = cat ? cat.items.map(([k]) => svcPath(k)).filter(x => x !== path) : [];
   const siblings = (() => { const parent = path.replace(/[^/]+\/$/, ''); return parent === '/ua/poslugi/' && cat ? [] : childrenOf(parent).filter(x => x !== path); })();
 
@@ -123,15 +155,16 @@ export const contentPage = (p) => {
         </div>
         <div class="page-hero__points"><span>${icon('check')}Аукціони Copart, IAAI, Manheim</span><span>${icon('check')}Доставка та розмитнення</span><span>${icon('check')}Ремонт на власному СТО</span></div>` : `<div class="page-hero__ctas">
           <a class="btn btn--lg" href="#zapys" data-book="${esc(service)}">Записатися ${icon('arrow')}</a>
-          <a class="btn btn--lg btn--ghost" href="${tel('main')}">${icon('phone')} ${P.main.display}</a>
+          <a class="btn btn--lg btn--ghost" href="${tel(phoneKey)}">${icon('phone')} ${P[phoneKey].display}</a>
         </div>
         ${heroPoints()}`}
       </div>
-      ${isUsa ? `<div class="reveal">${bookingForm({ title: `Підібрати ${usaBrand ? (usaBrands.find(b => b[0] === usaBrand) || [0, ''])[1] : 'авто'} з США`, sub: 'Вкажіть модель, рік і бюджет — ми підберемо варіанти на аукціонах США та Канади.', source: 'usa-brand-hero', withCar: true, button: 'Отримати підбір' })}</div>` : hasPrices ? priceCard(p.prices, service) : `<div class="reveal">${bookingForm({ title: 'Записатися на послугу', service: service, source: 'service-hero', sub: 'Менеджер передзвонить, уточнить деталі та назве орієнтовну вартість.' })}</div>`}
+      ${isGbo ? priceCard([gboInstall.map(r => [`${r.cyl} · ${r.term}`, `${r.eur} €`])], 'Встановлення ГБО', { title: 'Встановлення ГБО', unit: 'ціна від, EUR', phone: 'gbo', note: `Гарантія ${gboInstall[0].warranty}. Точну вартість назвемо після огляду авто.` }) : isUsa ? `<div class="reveal">${bookingForm({ title: `Підібрати ${usaBrand ? (usaBrands.find(b => b[0] === usaBrand) || [0, ''])[1] : 'авто'} з США`, sub: 'Вкажіть модель, рік і бюджет — ми підберемо варіанти на аукціонах США та Канади.', source: 'usa-brand-hero', withCar: true, button: 'Отримати підбір' })}</div>` : hasPrices ? priceCard(p.prices, service, { phone: phoneKey }) : `<div class="reveal">${bookingForm({ title: 'Записатися на послугу', service: service, source: 'service-hero', sub: 'Менеджер передзвонить, уточнить деталі та назве орієнтовну вартість.' })}</div>`}
     </div>
   </div>
 </section>
-${kids.length ? `<section class="section section--tight"><div class="container"><div class="section-head reveal"><div><span class="eyebrow">Оберіть модель або напрям</span><h2 class="h2">${esc(service)}: детальніше</h2></div></div><div class="related reveal-stagger">${kids.map(k => `<a href="${url(k)}"><span>${esc(nameOf(k))}${uah(pageFromPrice(pagesByPath[k])) ? `<small>${uah(pageFromPrice(pagesByPath[k]))}</small>` : ''}</span>${icon('arrow')}</a>`).join('')}</div></div></section>` : ''}
+${isGbo ? gboPrices() : ''}
+${kids.length ? `<section class="section section--tight"><div class="container"><div class="section-head reveal"><div><span class="eyebrow">Оберіть модель або напрям</span><h2 class="h2">${esc(service)}: детальніше</h2></div></div><div class="related reveal-stagger">${kids.map(k => `<a href="${url(k)}"><span>${esc(kidName(k))}${uah(pageFromPrice(pagesByPath[k])) ? `<small>${uah(pageFromPrice(pagesByPath[k]))}</small>` : ''}</span>${icon('arrow')}</a>`).join('')}</div></div></section>` : ''}
 <section class="section${kids.length ? ' section--paper' : ''}">
   <div class="container ${toc.length >= 3 ? 'article-layout' : ''}">
     ${toc.length >= 3 ? `<aside class="toc" aria-label="Зміст"><p class="toc__t">Зміст</p><ol>${toc.map(t => `<li><a href="#${t.id}">${esc(t.text)}</a></li>`).join('')}</ol>${isUsa ? `<div class="toc__cta"><b>Підбір авто з США</b><p>${P.usa1.display}</p><a class="btn btn--sm btn--block" href="#zapys">Отримати підбір</a></div>` : `<div class="toc__cta"><b>Запис на СТО</b><p>Пн–Пт 09–19, Сб 10–18</p><a class="btn btn--sm btn--block" href="#zapys" data-book="${esc(service)}">Записатися</a></div>`}</aside>` : ''}
@@ -431,7 +464,10 @@ ${ctaBand({ source: 'blog-cta', title: 'Краще за статтю — огл�
 
 export const blogPost = (p) => {
   const trail = [HOME, ['Блог', '/ua/category/blog-ua/'], [p.h1, p.path]];
-  let html = processHtml(p.blocks.join('\n'));
+  let raw = p.blocks.join('\n').replace(/<h2>(<img[^>]*>)/g, '$1<h2>');
+  const isGbo = p.path === '/ua/poslugi/gbo-ua/';
+  if (isGbo && raw.indexOf('<img') > -1) raw = raw.slice(raw.indexOf('<img'));
+  let html = processHtml(raw);
   // drop first image if it is the featured image
   const feat = p.image && imgSrc(p.image);
   if (feat) html = html.replace(new RegExp(`<p>\\s*<img src="${feat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>\\s*</p>|<img src="${feat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`), '');

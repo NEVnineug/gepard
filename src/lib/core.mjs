@@ -90,7 +90,12 @@ export const processHtml = (html) => {
     .replace(/<img src="([^"]+)" alt="([^"]*)"\s*\/?>/g, (m, src, alt) => pic(src.replace(/&amp;/g, '&'), { alt: alt.replace(/&quot;/g, '"').replace(/&amp;/g, '&'), sizes: '(max-width: 800px) 100vw, 760px' }))
     .replace(/<img alt="([^"]*)" src="([^"]+)"\s*\/?>/g, (m, alt, src) => pic(src.replace(/&amp;/g, '&'), { alt: alt.replace(/&quot;/g, '"').replace(/&amp;/g, '&'), sizes: '(max-width: 800px) 100vw, 760px' }))
     .replace(/<p>\s*<\/p>/g, '')
-    .replace(/(<br\s*\/?>\s*){2,}/g, '<br>');
+    .replace(/(<br\s*\/?>\s*){2,}/g, '<br>')
+    // long tables (e.g. model lists) are collapsed behind a "show all" button
+    .replace(/<table>[\s\S]*?<\/table>/g, (t) => {
+      const rows = (t.match(/<tr>/g) || []).length;
+      return rows > 14 ? `<div class="t-collapse" data-collapse>${t}<button class="btn btn--ghost btn--sm t-collapse__btn" type="button" aria-expanded="false"><span class="txt">Показати всі ${rows - 1}</span></button></div>` : t;
+    });
   return out;
 };
 
