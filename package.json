@@ -1,0 +1,16 @@
+{
+  "name": "gepard-autohub-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GEPARD AutoHub — static website (redesign). Generated from src/ into docs/.",
+  "scripts": {
+    "images": "NODE_USE_ENV_PROXY=1 node tools/images.mjs",
+    "build": "node src/build.mjs",
+    "serve": "node tools/serve.mjs docs 8080",
+    "check": "node tools/check.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5"
+  }
+}
